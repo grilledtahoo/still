@@ -1,0 +1,15 @@
+# Still — collaboration guide
+
+Still is a personal-first wellness and intermittent-fasting PWA. The current app is plain HTML, CSS and JavaScript, hosted on GitHub Pages. No login, backend or build step is required.
+
+## Development
+- This repo is the canonical source. Start with `git status`. Use a feature branch and review changes before merging or publishing.
+- Run `python3 -m http.server 8080` from the repo and open http://localhost:8080. Test at iPhone dimensions and on desktop.
+- `index.html` contains the UI, styling, timer, planning, progress, journal and history logic. `sw.js` controls offline caching; bump its cache version when publishing runtime changes. `manifest.webmanifest` and the icon assets support Add to Home Screen.
+- Preserve the localStorage key `still.fasting.v1`. Make state changes backward-compatible, and include new fields in backup/restore. Never delete existing data, export real health records, commit personal backups, or add credentials. This is a public repo.
+- Keep the active timer timestamp and countdown accurate through reload/offline. Preserve daily log uniqueness (edits update the existing day), scheduled eating/fasting windows, and history.
+- Use calm, friendly English UI copy. Keep the warm cream/sage palette, matte surfaces, rounded type and cohesive botanical linework; avoid generic glass effects. Keep tab/modal motion subtle and support reduced motion.
+- Fasting phases are educational estimates, not sensor readings; do not promise a fixed autophagy onset or encourage longer fasting as a reward. Make body-fat estimates optional and clearly distinguish estimates from measured values.
+
+## Before requesting merge
+Test first-open plan selection, countdown, adjusting a session, daily body log and journal editing, backup/restore, mobile navigation, offline and refresh behavior. Use synthetic test data only. Explain new feature ideas with expected benefit, implementation effort and trade-offs; do not deploy until the owner approves.

@@ -18,6 +18,7 @@ const full = {
   autoFrom: at('2026-03-11T01:00'),
   fastDays: [1, 3, 5],
   checkinAsked: '2026-03-09',
+  quests: { picked: ['walk', 'steps'], ticks: { walk: { '2026-03-09': 1 }, steps: { '2026-03-10': 12000 } } },
 };
 const backup = (state, name = 'backup.json') => ({
   name, mimeType: 'application/json', buffer: Buffer.from(typeof state === 'string' ? state : JSON.stringify({ version: 1, ...state })),

@@ -9,7 +9,7 @@ export const at = text => new Date(text + ':00+07:00').getTime();
 // All records in these tests are synthetic.
 export const emptyState = {
   onboarded: false, plan: 12, plannedTime: '20:00', active: null, sessions: [], measurements: [], journal: [],
-  program: null, programHistory: [], dayPlans: {}, water: {}, autoFrom: null, fastDays: null, checkinAsked: null,
+  program: null, programHistory: [], dayPlans: {}, water: {}, autoFrom: null, fastDays: null, checkinAsked: null, quests: { picked: [], ticks: {} },
 };
 // Someone on a 14-hour plan whose last meal is at 19:00, currently in their eating window.
 export const eating = { ...emptyState, onboarded: true, plan: 14, plannedTime: '19:00', autoFrom: at('2026-03-11T09:00') };

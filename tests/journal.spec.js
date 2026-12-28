@@ -36,7 +36,9 @@ test('one journal page per day: write, earn the first flowers, then edit', async
   await page.getByRole('button', { name: '4 stars' }).click();
   await page.getByRole('button', { name: 'Save this page' }).click();
   const reward = page.locator('#rewardDialog');
-  await expect(reward).toContainText('Sprout and Poppy');
+  await expect(reward).toContainText('Sprout');
+  await page.keyboard.press('Escape');
+  await expect(reward).toContainText('Poppy');
   await page.keyboard.press('Escape');
   await expect(reward).toBeHidden();
 

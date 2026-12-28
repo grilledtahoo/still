@@ -136,9 +136,8 @@ test.describe('with normal motion', () => {
         : kind === 'streak' ? [2, 100, 365].map(n => ({ type: 'streak', n }))
         : Object.keys(NAMES).filter(id => KINDS[id] === kind).map(id => ({ type: 'reward', id, star: 3 })), kind);
       expect(all.length).toBeGreaterThan(2);
-      let cost = 0;
       for (const item of all) {
-        cost += await page.evaluate(async item => { await playCelebration(item); const a = Date.now(); for (let t = 0; t < 7; t += .37) showing.render(t); return Date.now() - a; }, item);
+        await page.evaluate(async item => { await playCelebration(item); for (let t = 0; t < 7; t += .37) showing.render(t); }, item);
         await page.locator('#rewardStage').click({ position: { x: 20, y: 20 } });
         await expect(reward(page), item.id).toHaveClass(/ready named/);
         await expect(reward(page).getByRole('heading')).toHaveCSS('opacity', '1');
@@ -146,7 +145,6 @@ test.describe('with normal motion', () => {
         await page.keyboard.press('Escape');
         await expect(reward(page)).toBeHidden();
       }
-      console.log('\n::notice::' + test.info().project.name + ' ' + kind + ' ' + (cost / all.length / 19).toFixed(1) + ' ms a frame');
     });
   }
 });

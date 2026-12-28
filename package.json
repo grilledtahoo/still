@@ -1,0 +1,12 @@
+{
+  "name": "still-tests",
+  "private": true,
+  "type": "module",
+  "description": "Test tooling only. The app itself has no build step or dependencies.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

@@ -853,7 +853,7 @@ function bodyFatEstimate(height,waist,reference){if(!goodNum(height,80,250)||!go
  const sheet=(inner,defs)=>'<svg xmlns="http://www.w3.org/2000/svg" class="specimen" viewBox="0 0 120 120" width="120" height="120" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs>'+defs.join('')+'</defs>'+inner+'</svg>';
  const twig=q=>q.l('M14 104C40 101 78 105 108 101','#7d6a4c',3.4)+q.l('M88 102C94 98 98 95 100 91','#7d6a4c',1.8)+q.f('M100 92C98 85 101 80 106 78 109 84 106 90 100 92Z','#9db382');
  const wreath=(id)=>{const turn=[...id].reduce((n,c)=>n+c.charCodeAt(0),0)%40-20,leaf=(a,r,s,c)=>'<path transform="rotate('+a+' 60 60) translate(60 '+(60-r)+') rotate('+s+')" d="M0 0C5-4 6-12 0-18-6-12-5-4 0 0Z" fill="'+c+'"/>';
- return '<g transform="rotate('+turn+' 60 60)"><circle cx="60" cy="60" r="45" fill="#f3e6bd"/><path d="M26 97A50 50 0 1 1 94 97" fill="none" stroke="#a9b78c" stroke-width="1.4"/>'+many2(17,i=>{const a=-136+i*17;return leaf(a,48,48,i%2?'#b9c79d':'#a3b688')+leaf(a+6,50,-52+100,i%3?'#c8d2ab':'#d9b85c').replace('scale','')})+'</g>'};
+ return '<g transform="translate(60 60) scale(.86) rotate('+turn+') translate(-60 -60)"><circle cx="60" cy="60" r="45" fill="#f3e6bd"/><path d="M26 97A50 50 0 1 1 94 97" fill="none" stroke="#a9b78c" stroke-width="1.4"/>'+many2(17,i=>{const a=-136+i*17;return leaf(a,48,48,i%2?'#b9c79d':'#a3b688')+leaf(a+6,50,-52+100,i%3?'#c8d2ab':'#d9b85c').replace('scale','')})+'</g>'};
  function specimenLayers(id,star){
  const kind=KINDS[id],q=pen(star,TINTS[kind]);
  const raw=kind==='butterfly'?butterfly(id,q):kind==='bird'?BIRDS[id](q):kind==='shell'?{whole:SHELLS[id](q)}:kind==='feather'?{whole:FEATHERS[id](q)}:MUSHROOMS[id](q);
@@ -1165,7 +1165,7 @@ function bodyFatEstimate(height,waist,reference){if(!goodNum(height,80,250)||!go
  else{
  const px=Math.round(S*dpr),pics={};
  if(info.kind==='flower'){pics.whole=await picture(plantSheet(info.id),px);pics.tape=await picture(TAPE,Math.round(px*.36))}
- else{const {raw,q}=specimenLayers(info.id,info.star);for(const [k,v] of Object.entries(raw))pics[k]=await picture(sheet(v,q.defs),px);if(info.star===3)wreathPic=await picture(sheet(wreath(info.id),[]),Math.round(px*1.2))}
+ else{const {raw,q}=specimenLayers(info.id,info.star);for(const [k,v] of Object.entries(raw))pics[k]=await picture(sheet(v,q.defs),px);if(info.star===3)wreathPic=await picture(sheet(wreath(info.id),[]),Math.round(px*1.38))}
  stage=stageFor(info,pics,{W,H,cx,cy,S,T});
  }
  const type=run?[]:poster(info.say,W,H,dpr,look[1]),starPic=info.star?await picture(STAR_ART,Math.round(46*dpr)):null,hit=stage.done+.2,starY=cy+S*.68;
@@ -1186,7 +1186,7 @@ function bodyFatEstimate(height,waist,reference){if(!goodNum(height,80,250)||!go
  // The painter resets the transform, so shake is added to each piece instead.
  const moved=p=>shake?u=>{const o=p(u);return o&&{...o,y:o.y+5*thud(u-hit-.2,40,.16)}}:p;
  const backdrop=stage.things[0];let from=0;if(typeof backdrop==='function'){backdrop(g,t);from=1}
- if(wreathPic)draw(wreathPic,S*1.2,S*1.2,u=>{const k=spring(u-stage.done+.25,7,.55);return u<stage.done-.25?null:{x:cx,y:cy,s:k,r:(1-k)*-1.6,a:unit(k*1.4)*.96}},t);
+ if(wreathPic)draw(wreathPic,S*1.38,S*1.38,u=>{const k=spring(u-stage.done+.25,7,.55);return u<stage.done-.25?null:{x:cx,y:cy,s:k,r:(1-k)*-1.6,a:unit(k*1.4)*.96}},t);
  for(let i=from;i<stage.things.length;i++){const x=stage.things[i];typeof x==='function'?x(g,t):draw(x.img,x.w,x.h,moved(x.pose),t)}
  if(info.star)for(let i=0;i<3;i++){const x=cx+(i-1)*50,y=starY-(i===1?5:0),in0=spring(t-stage.done-.02-i*.05,14,.55);if(in0>0){g.save();g.translate(x,y);g.scale(in0,in0);g.fillStyle=look===LOOK.night?'#ffffff1f':'#3b32201c';g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?8.5:18;g[k?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}g.closePath();g.fill();g.restore()}
  const fresh=i===info.star-1;if(i<info.star-1)draw(starPic,46,46,u=>u<stage.done?null:{x,y,s:spring(u-stage.done-.05-i*.06,14,.5)},t);

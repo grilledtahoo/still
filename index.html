@@ -1009,7 +1009,9 @@ function bodyFatEstimate(height,waist,reference){if(!goodNum(height,80,250)||!go
  return {out,width:x-size*track,size};
  }
  function painter(canvas,W,H,dpr){
- const g=canvas.getContext('2d'),scratch=document.createElement('canvas');scratch.width=canvas.width;scratch.height=canvas.height;const b=scratch.getContext('2d');
+ const g=canvas.getContext('2d'),pads={},pace={most:32};
+ // Blur is mixed on a pad just big enough for the piece: a full-screen one would be copied for every piece on Safari.
+ const pad=(w,h)=>{const up=v=>{let k=64;while(k<v)k*=2;return k},W2=up(w),H2=up(h);return pads[W2+'x'+H2]??=(()=>{const c=document.createElement('canvas');c.width=W2;c.height=H2;return c.getContext('2d')})()};
  const matrix=(p,w,h)=>{const c=Math.cos(p.r||0),n=Math.sin(p.r||0),sx=p.sx??p.s??1,sy=p.sy??p.s??1,k=p.k||0,A=(c-n*k)*sx,B=(n+c*k)*sx,C=-n*sy,D=c*sy,ox=(p.ox??.5)*w,oy=(p.oy??.5)*h;return [A,B,C,D,p.x-A*ox-C*oy,p.y-B*ox-D*oy]};
  const corners=(m,w,h)=>[[0,0],[w,0],[0,h],[w,h]].map(([x,y])=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]]);
  function draw(img,w,h,pose,t){
@@ -1017,12 +1019,12 @@ function bodyFatEstimate(height,waist,reference){if(!goodNum(height,80,250)||!go
  const q=pose(t-SHUTTER)??p,m=matrix(p,w,h),a=corners(m,w,h),z=corners(matrix(q,w,h),w,h),all=[...a,...z],travel=Math.max(...a.map((v,i)=>Math.hypot(v[0]-z[i][0],v[1]-z[i][1])));
  const x0=Math.min(...all.map(v=>v[0]))-6,y0=Math.min(...all.map(v=>v[1]))-6,x1=Math.max(...all.map(v=>v[0]))+6,y1=Math.max(...all.map(v=>v[1]))+6;if(x1<0||y1<0||x0>W||y0>H)return;
  if(travel<1.2){g.globalAlpha=unit(p.a??1);g.setTransform(dpr*m[0],dpr*m[1],dpr*m[2],dpr*m[3],dpr*m[4],dpr*m[5]);g.drawImage(img,0,0,w,h);g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;return}
- const n=travel<10?4:travel<24?8:travel<56?16:32,X=Math.max(0,Math.floor(x0*dpr)),Y=Math.max(0,Math.floor(y0*dpr)),w2=Math.min(scratch.width,Math.ceil(x1*dpr))-X,h2=Math.min(scratch.height,Math.ceil(y1*dpr))-Y;if(w2<=0||h2<=0)return;
- b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-over';b.clearRect(X,Y,w2,h2);b.globalCompositeOperation='lighter';
- for(let i=0;i<n;i++){const o=pose(t-SHUTTER*(i+.5)/n);if(!o)continue;const v=matrix(o,w,h);b.globalAlpha=unit(o.a??1)/n;b.setTransform(dpr*v[0],dpr*v[1],dpr*v[2],dpr*v[3],dpr*v[4],dpr*v[5]);b.drawImage(img,0,0,w,h)}
- g.setTransform(1,0,0,1,0,0);g.drawImage(scratch,X,Y,w2,h2,X,Y,w2,h2);g.setTransform(dpr,0,0,dpr,0,0);
+ const n=Math.min(pace.most,travel<10?4:travel<24?8:travel<56?16:32),X=Math.max(0,Math.floor(x0*dpr)),Y=Math.max(0,Math.floor(y0*dpr)),w2=Math.min(canvas.width,Math.ceil(x1*dpr))-X,h2=Math.min(canvas.height,Math.ceil(y1*dpr))-Y;if(w2<=0||h2<=0)return;const b=pad(w2,h2);
+ b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-over';b.clearRect(0,0,w2,h2);b.globalCompositeOperation='lighter';
+ for(let i=0;i<n;i++){const o=pose(t-SHUTTER*(i+.5)/n);if(!o)continue;const v=matrix(o,w,h);b.globalAlpha=unit(o.a??1)/n;b.setTransform(dpr*v[0],dpr*v[1],dpr*v[2],dpr*v[3],dpr*v[4]-X,dpr*v[5]-Y);b.drawImage(img,0,0,w,h)}
+ g.setTransform(1,0,0,1,0,0);g.drawImage(b.canvas,0,0,w2,h2,X,Y,w2,h2);g.setTransform(dpr,0,0,dpr,0,0);
  }
- return {g,draw};
+ return {g,draw,pace};
  }
  const dot=(g,x,y,r,c,a=1)=>{if(r<=0||a<=0)return;g.globalAlpha=a;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.globalAlpha=1};
  const shade=(g,x,y,rx,ry,a)=>{if(rx<=0||ry<=0||a<=0)return;g.save();g.translate(x,y);g.scale(rx,ry);const f=g.createRadialGradient(0,0,0,0,0,1);f.addColorStop(0,'rgba(50,40,25,'+a+')');f.addColorStop(1,'rgba(50,40,25,0)');g.fillStyle=f;g.fillRect(-1,-1,2,2);g.restore()};
@@ -1170,7 +1172,7 @@ function bodyFatEstimate(height,waist,reference){if(!goodNum(height,80,250)||!go
  }
  const type=run?[]:poster(info.say,W,H,dpr,look[1]),starPic=info.star?await picture(STAR_ART,Math.round(46*dpr)):null,hit=stage.done+.2,starY=cy+S*.68;
  // Draw the first frame before the dialog shows, so nothing flashes.
- canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';const {g,draw}=painter(canvas,W,H,dpr);g.setTransform(dpr,0,0,dpr,0,0);
+ canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';const {g,draw,pace}=painter(canvas,W,H,dpr);g.setTransform(dpr,0,0,dpr,0,0);
  $('rewardEyebrow').textContent=info.eyebrow;$('rewardTitle').textContent=info.name;$('rewardText').textContent=info.text;$('rewardStars').textContent=info.star?info.star+' of 3 stars':'';$('rewardWeek').innerHTML=run?streakWeek():'';$('rewardWeek').hidden=!run;
  $('rewardSee').hidden=run||$('journal').classList.contains('active');$('rewardNext').textContent=celebrations.length?'Next':'Continue';
  box.className=(look===LOOK.night||run?'dark-scene ':'')+(still?'ready named':'');box.style.setProperty('--words',Math.round(run?cy+S*.78:info.star?starY+36:cy+S*.66)+'px');box.style.background=look[still?2:0];
@@ -1199,7 +1201,10 @@ function bodyFatEstimate(height,waist,reference){if(!goodNum(height,80,250)||!go
  if(name&&t<hit+1.15)for(const c of name)draw(c.img,c.w,c.h,c.pose,t);
  box.classList.toggle('ready',t>hit+.25);box.classList.toggle('named',t>=hit+1.15);
  }
- const loop=now=>{if(showing?.item!==item)return;start??=now;const t=(now-start)/1000+skipped;last=t;render(t);if(!still)frame=requestAnimationFrame(loop)};
+ const loop=now=>{if(showing?.item!==item)return;start??=now;const t=(now-start)/1000+skipped;last=t;const began=performance.now();render(t);
+ // A slow phone gets fewer blur samples rather than fewer frames.
+ if(performance.now()-began>14)pace.most=Math.max(4,pace.most/2);
+ if(!still)frame=requestAnimationFrame(loop)};
  showing={item,skip:()=>{if(last<hit+1.2)skipped+=hit+1.2-last},end:()=>{cancelAnimationFrame(frame);showing=null;celebrations.length?setTimeout(nextCelebration,120):0},render,length:hit+1.2};
  render(still?60:0);box.showModal();if(!still)name=measure();if(still)return;frame=requestAnimationFrame(loop);
  }

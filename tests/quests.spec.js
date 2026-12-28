@@ -128,20 +128,25 @@ test('without a plan, quests rest and progress is kept', async ({ page }) => {
 test.describe('with normal motion', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' } });
 
-  test('every reward plays to the end, can be skipped, and leaves its words readable', async ({ page }) => {
-    test.slow();
-    await open(page, state());
-    const all = await page.evaluate(() => [...Object.keys(NAMES).map(id => ({ type: 'reward', id, star: 3 })), ...FLOWERS.map(f => ({ type: 'flower', id: f.id })), { type: 'streak', n: 2 }, { type: 'streak', n: 365 }]);
-    expect(all).toHaveLength(40);
-    for (const item of all) {
-      await page.evaluate(async item => { await playCelebration(item); for (let t = 0; t < 7; t += .37) showing.render(t); }, item);
-      await page.locator('#rewardStage').click({ position: { x: 20, y: 20 } });
-      await expect(reward(page), item.id).toHaveClass(/ready named/);
-      await expect(reward(page).getByRole('heading')).toHaveCSS('opacity', '1');
-      await expect(reward(page).getByRole('button', { name: 'Continue' })).toBeInViewport({ ratio: 1 });
-      await page.evaluate(async () => { document.getElementById('rewardDialog').close(); });
-      await page.clock.runFor(400);
-      await expect(reward(page)).toBeHidden();
-    }
-  });
+  for (const kind of ['bird', 'butterfly', 'shell', 'feather', 'mushroom', 'flower', 'streak']) {
+    test(kind + ' celebrations play to the end, can be skipped, and leave their words readable', async ({ page }) => {
+      test.slow();
+      await open(page, state());
+      const all = await page.evaluate(kind => kind === 'flower' ? FLOWERS.map(f => ({ type: 'flower', id: f.id }))
+        : kind === 'streak' ? [2, 100, 365].map(n => ({ type: 'streak', n }))
+        : Object.keys(NAMES).filter(id => KINDS[id] === kind).map(id => ({ type: 'reward', id, star: 3 })), kind);
+      expect(all.length).toBeGreaterThan(2);
+      let cost = 0;
+      for (const item of all) {
+        cost += await page.evaluate(async item => { await playCelebration(item); const a = Date.now(); for (let t = 0; t < 7; t += .37) showing.render(t); return Date.now() - a; }, item);
+        await page.locator('#rewardStage').click({ position: { x: 20, y: 20 } });
+        await expect(reward(page), item.id).toHaveClass(/ready named/);
+        await expect(reward(page).getByRole('heading')).toHaveCSS('opacity', '1');
+        await expect(reward(page).getByRole('button', { name: 'Continue' })).toBeInViewport({ ratio: 1 });
+        await page.keyboard.press('Escape');
+        await expect(reward(page)).toBeHidden();
+      }
+      console.log('\n::notice::' + test.info().project.name + ' ' + kind + ' ' + (cost / all.length / 19).toFixed(1) + ' ms a frame');
+    });
+  }
 });

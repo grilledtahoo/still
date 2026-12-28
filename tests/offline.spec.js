@@ -22,6 +22,8 @@ test('the app opens and keeps working when the server cannot be reached', async 
   try {
     await page.goto(url);
     await page.evaluate(state => localStorage.setItem('still.fasting.v1', state), JSON.stringify(fasting));
+    // Reloading while the service worker is still installing can leave the new page without it in Safari's engine.
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
     await page.reload();
     await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
   } finally {

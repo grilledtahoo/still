@@ -13,6 +13,7 @@ Still is a personal-first wellness and intermittent-fasting PWA. The current app
 - 5:2, 4:3, alternate-day, 18:6 and 20:4 are deliberately not offered as presets. Do not add them.
 - Ending a fast early asks for an optional reason, saved as `reason` on that session. The journal reads its margin note from there. Keep the copy warm and honest: no guilt, no make-up fasts, and never talk someone who feels unwell into continuing.
 - Pressed flowers (rewards) are worked out from journal pages, water logs and check-ins. Never tie them to fasting hours, weight or streaks. `load()` copies unreadable data to `still.fasting.damaged.*` before anything can save over it.
+- The daily check-in asks about yesterday, once a day, on Today only. It waits while that fast is running. Answers go in `program.checkins` under the date the fast began (`comfortable`, `adjusted`, `rest`); `checkinAsked` remembers a skipped day. Save answers through `saveCheckin()`.
 - Dialogs close by tapping outside, swiping down or Escape. The close button is visually hidden but stays for keyboards and screen readers.
 - Keep the active timer timestamp and countdown accurate through reload/offline. Preserve daily log uniqueness (edits update the existing day), scheduled eating/fasting windows, and history.
 - Use calm, friendly English UI copy. Keep the warm cream/sage palette, matte surfaces, rounded type and cohesive botanical linework; avoid generic glass effects. Keep tab/modal motion subtle and support reduced motion.

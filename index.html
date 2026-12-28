@@ -1208,6 +1208,7 @@ function bodyFatEstimate(height,waist,reference){if(!goodNum(height,80,250)||!go
  $('rewardSee').onclick=()=>{const k=showing?.item;celebrations.length=0;if(k?.type==='reward')shelf=SHELVES.find(x=>x[1]===KINDS[k.id])[0];else shelf='Flowers';renderFlowers();$('rewardDialog').close();showFlowers()};
  $('rewardDialog').addEventListener('close',()=>showing?.end());
  document.addEventListener('close',()=>setTimeout(nextCelebration,300),true);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(nextCelebration,650)});
  $('cancelQuests').onclick=()=>$('questDialog').close();
  $('journalText').oninput=()=>{$('journalCount').textContent=$('journalText').value.length+' / 500';fitPage();saveDraft()};
  document.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{if($('journalFields').disabled)return;const n=Number(b.dataset.star);journalRating=journalRating===n?null:n;saveDraft();renderStars()});

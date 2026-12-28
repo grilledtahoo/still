@@ -32,6 +32,11 @@ test('skipping keeps the question away until tomorrow, and Plan can still answer
   await expect(panel).toContainText('Check-in for Tuesday');
   await panel.getByRole('button', { name: 'Adjusted schedule' }).click();
   expect((await saved(page)).program.checkins).toEqual({ '2026-03-10': 'adjusted' });
+  // The first check-in also earns a flower, which opens a second later and covers the page.
+  const flower = page.locator('#rewardDialog');
+  await expect(flower).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(flower).toBeHidden();
   await panel.getByRole('button', { name: 'As planned' }).click();
   expect((await saved(page)).program.checkins).toEqual({ '2026-03-10': 'comfortable' });
 

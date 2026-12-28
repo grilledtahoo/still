@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { test, expect, open, saved, goTo, toast, emptyState, eating, fasting, at, KEY } from './helpers.js';
+import { test, expect, open, saved, goTo, toast, fastRows, emptyState, eating, fasting, at, KEY } from './helpers.js';
 
 // Every saved field, none at its default, so a field that backup or restore forgets shows up as a difference.
 const full = {
@@ -86,6 +86,6 @@ test('a journal saved by an older version still opens', async ({ page }) => {
   await open(page, { plan: 12, sessions: [session] });
   await expect(page.locator('#timerHead')).toHaveText('Time to eat.');
   await goTo(page, 'History');
-  await expect(page.getByRole('button', { name: /^Remove fast from/ })).toHaveCount(1);
+  await expect(fastRows(page)).toHaveCount(1);
   expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).sessions, KEY)).toEqual([session]);
 });

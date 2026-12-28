@@ -1,4 +1,4 @@
-import { test, expect, open, saved, goTo, toast, eating, fasting, expectCountdown, at, NOW, HOUR } from './helpers.js';
+import { test, expect, open, saved, goTo, toast, removeFast, eating, fasting, expectCountdown, at, NOW, HOUR } from './helpers.js';
 
 test('the countdown stays right while the app is closed', async ({ page }) => {
   await open(page, fasting);
@@ -30,8 +30,7 @@ test('a removed automatic record does not come back', async ({ page }) => {
   const session = { id: 'auto-1', start: at('2026-03-10T19:00'), end: at('2026-03-11T09:00'), goal: 14, auto: true };
   await open(page, { ...eating, sessions: [session] });
   await goTo(page, 'History');
-  await page.getByRole('button', { name: /^Remove fast from/ }).click();
-  await expect(toast(page)).toContainText('Fast removed.');
+  await removeFast(page);
   await page.reload();
   await expect(page.locator('#timerHead')).toHaveText('Time to eat.');
   await page.clock.fastForward(5000);
@@ -116,7 +115,7 @@ test('a past fast can be logged once, and removing it can be undone', async ({ p
   const { sessions } = await saved(page);
   expect(sessions).toHaveLength(1);
 
-  await page.getByRole('button', { name: /^Remove fast from/ }).click();
+  await removeFast(page);
   expect((await saved(page)).sessions).toEqual([]);
   await toast(page).getByRole('button', { name: 'Undo' }).click();
   expect((await saved(page)).sessions).toEqual(sessions);

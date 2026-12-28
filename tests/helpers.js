@@ -58,3 +58,14 @@ export async function expectCountdown(page, hours) {
   expect(left).toBeLessThanOrEqual(hours * 3600);
   expect(left).toBeGreaterThan(hours * 3600 - 60);
 }
+
+export const fastRows = page => page.locator('#sessionList .row');
+
+/** Removes the only fast in History, whether its row has a Remove button or opens an editor that has one. */
+export async function removeFast(page) {
+  await fastRows(page).getByRole('button').click();
+  const inEditor = page.getByRole('button', { name: 'Remove this fast' });
+  await expect(inEditor.or(toast(page).getByText('Fast removed.'))).toBeVisible();
+  if (await inEditor.isVisible()) await inEditor.click();
+  await expect(toast(page)).toContainText('Fast removed.');
+}

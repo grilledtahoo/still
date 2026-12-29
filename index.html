@@ -1061,13 +1061,18 @@ function bodyFatEstimate(height,waist,reference){if(!goodNum(height,80,250)||!go
  return {things,done:T+1.95};
  }
  if(kind==='feather'){
- // It drifts down onto the page, writes one flourish as a quill, and rests.
- const land=1.35,write=.85,y0=cy+S*.47,curl=s=>[cx+S*(.8*s-.4)-S*.06*Math.sin(s*TAU*3),y0+S*.045*Math.cos(s*TAU*3)*Math.sin(Math.PI*s)],nib=[37/120,109/120];
+ // It drifts down onto the page, draws a small sprig as a quill, and rests.
+ const land=1.35,write=1.15,y0=cy+S*.47,nib=[37/120,109/120];
+ // The ink is one unbroken line: a stem that turns aside to draw each leaf. The points are evenly spaced, so the pen keeps its pace.
+ const stem=k=>[cx+S*(.52*k-.31),y0+S*(.022-.05*k+.022*Math.sin(k*5))],leaf=(k,turn,size)=>{const [x,y]=stem(k);return many(25,i=>{const out=i<13,e=out?i/12:(24-i)/12,l=size*e,w=(out?1:-1)*size*.24*Math.sin(Math.PI*e**.8);return [x+l*Math.cos(turn)-w*Math.sin(turn),y+l*Math.sin(turn)+w*Math.cos(turn)]})},many=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+ const raw=[];[[.2,-.95],[.38,.8],[.56,-.95],[.74,.75],[1,-.12]].forEach(([k,turn],i,all)=>{const from=i?all[i-1][0]:0;raw.push(...many(12,j=>stem(mixn(from,k,j/12))),...leaf(k,turn,S*(i===4?.13:.115)))});
+ const far=[0];raw.slice(1).forEach((p,i)=>far.push(far[i]+Math.hypot(p[0]-raw[i][0],p[1]-raw[i][1])));
+ const curl=s=>{const d=unit(s)*far.at(-1),i=Math.max(1,far.findIndex(x=>x>=d)),k=(d-far[i-1])/(far[i]-far[i-1]||1);return [mixn(raw[i-1][0],raw[i][0],k),mixn(raw[i-1][1],raw[i][1],k)]};
  paint((g,t)=>{g.strokeStyle='#d9e0d2';g.lineWidth=1;for(let y=H*.08;y<H;y+=34){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}g.strokeStyle='#e6b8a4';g.beginPath();g.moveTo(W*.09,0);g.lineTo(W*.09,H);g.stroke()});
- paint((g,t)=>{const u=unit((t-T-land)/write);if(!u)return;g.strokeStyle='#4b4368';g.lineCap='round';let last=curl(0);for(let i=1;i<=90*u;i++){const p=curl(i/90);g.lineWidth=1.2+1.9*Math.abs(Math.sin(i*.105+.6));g.beginPath();g.moveTo(...last);g.lineTo(...p);g.stroke();last=p}});
+ paint((g,t)=>{const u=unit((t-T-land)/write);if(!u)return;g.strokeStyle='#46603f';g.lineCap='round';let last=curl(0);for(let i=1;i<=240*u;i++){const p=curl(i/240);g.lineWidth=1.5+.8*Math.sin(i*.11);g.beginPath();g.moveTo(...last);g.lineTo(...p);g.stroke();last=p}});
  const start=curl(0),pose=t=>{const q=t-T;if(q<0)return null;
  if(q<land){const u=q/land,l=1-u,w=Math.sin(u*TAU*1.6),drop=u+.035*Math.sin(u*TAU*3.2)*l;return {x:start[0]+w*W*.27*l,y:mixn(-S*.1,start[1],mixn(soft(drop*.5)*2,drop,.6)),r:w*.95*l+.12*u,s:1,ox:nib[0],oy:nib[1]}}
- if(q<land+write){const u=(q-land)/write,p=curl(u);return {x:p[0],y:p[1],r:.12+.1*Math.sin(u*TAU*3)+.1*u,s:1,ox:nib[0],oy:nib[1]}}
+ if(q<land+write){const u=(q-land)/write,p=curl(u);return {x:p[0],y:p[1],r:.12+.05*Math.sin(u*TAU*5)+.1*u,s:1,ox:nib[0],oy:nib[1]}}
  const u=spring(q-land-write,8,.62),e=curl(1),r=mixn(.22,0,u),dx=(nib[0]-.5)*S,dy=(nib[1]-.5)*S;return {x:mixn(e[0],cx+dx,u),y:mixn(e[1],cy-S*.08+dy,u)+Math.sin(q*1.4)*2.5*unit(u),r:r+Math.sin(q*.9)*.02,s:1,ox:nib[0],oy:nib[1]}};
  paint((g,t)=>{const p=pose(t);if(p){const u=unit((t-T)/land);shade(g,p.x+S*.2+30*(1-u),p.y-S*.3+70*(1-u),S*.32,S*.3,.13*u)}});
  put(pics.whole,S,pose);

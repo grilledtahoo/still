@@ -140,6 +140,7 @@ test('without a plan, quests rest and progress is kept', async ({ page }) => {
 
 test('the timer ring shows the streak, today’s quests and a leaf per check-in', async ({ page }) => {
   await open(page, state({ checkinAsked: null, program: { ...program, checkins: days(9, 1) }, quests: { picked: ['stretch', 'steps'], ticks: { steps: { '2026-03-11': 4000 } } } }));
+  await expect(page.locator('#checkinDialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#checkinDialog')).toBeHidden();
   await expect(ring(page)).toBeInViewport({ ratio: 1 });
